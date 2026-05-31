@@ -97,7 +97,7 @@ export default function DashboardPage() {
                 className="animate-in slide-in-from-bottom-2 fade-in fill-mode-both"
                 style={{ animationDelay: `${index * 50}ms`, animationDuration: '300ms' }}
               >
-                <Link href={`/products/${p.id}`} className="block focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-3xl">
+                <Link href={`/products/detail?id=${p.id}`} className="block focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-3xl">
                   <ProductCard product={p} />
                 </Link>
               </div>

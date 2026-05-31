@@ -1,12 +1,13 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useProductStore } from '@/lib/store/useProductStore';
 import ProductDetail from '@/components/ProductDetail';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 
-export default function ProductDetailPage() {
-  const { id } = useParams();
+function ProductDetailContent() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const router = useRouter();
   const { products, deleteProduct } = useProductStore();
   const [isMounted, setIsMounted] = useState(false);
@@ -29,7 +30,7 @@ export default function ProductDetailPage() {
     );
   }
 
-  const handleEdit = () => router.push(`/products/${product.id}/edit`);
+  const handleEdit = () => router.push(`/products/edit?id=${product.id}`);
   const handleDelete = () => {
     deleteProduct(product.id);
     router.push('/');
@@ -42,5 +43,13 @@ export default function ProductDetailPage() {
       onDelete={handleDelete} 
       onBack={() => router.push('/')} 
     />
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense fallback={<div>로딩 중...</div>}>
+      <ProductDetailContent />
+    </Suspense>
   );
 }

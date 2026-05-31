@@ -1,12 +1,13 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useProductStore } from '@/lib/store/useProductStore';
 import ProductForm from '@/components/ProductForm';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 
-export default function EditProductPage() {
-  const { id } = useParams();
+function EditProductContent() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get('id');
   const { products } = useProductStore();
   const [isMounted, setIsMounted] = useState(false);
 
@@ -23,4 +24,12 @@ export default function EditProductPage() {
   }
 
   return <ProductForm initial={product} />;
+}
+
+export default function EditProductPage() {
+  return (
+    <Suspense fallback={<div>로딩 중...</div>}>
+      <EditProductContent />
+    </Suspense>
+  );
 }
