@@ -1,65 +1,110 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
+import { useProductStore } from '@/lib/store/useProductStore';
+import type { Category } from '@/lib/types';
+import ProductCard from '@/components/ProductCard';
+import CategoryFilter from '@/components/CategoryFilter';
+import SearchBar from '@/components/SearchBar';
+import EmptyState from '@/components/EmptyState';
+
+export default function DashboardPage() {
+  const { products, loadSamples } = useProductStore();
+  const [isMounted, setIsMounted] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<Category | null>(null);
+  const [search, setSearch] = useState('');
+
+  // Hydration fix for Zustand persist
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Partial<Record<Category, number>> = {};
+    products.forEach(p => { counts[p.category] = (counts[p.category] ?? 0) + 1; });
+    return counts;
+  }, [products]);
+
+  const filtered = useMemo(() => products.filter(p => {
+    if (categoryFilter && p.category !== categoryFilter) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      return p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.modelName.toLowerCase().includes(q);
+    }
+    return true;
+  }), [products, categoryFilter, search]);
+
+  if (!isMounted) return null; // Wait for hydration
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 drop-shadow-sm tracking-tight">
+            우리집 매뉴얼
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm text-slate-500 font-medium mt-1">
+            제품 <span className="text-blue-600 font-bold">{products.length}</span>개 등록됨
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <Link
+          href="/products/new"
+          className="flex items-center justify-center w-10 h-10 bg-gradient-to-tr from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-lg shadow-blue-500/30 rounded-2xl transition-all active:scale-90"
+        >
+          <span className="text-xl leading-none">+</span>
+        </Link>
+      </div>
+
+      <div className="space-y-5">
+        {products.length > 0 && (
+          <div className="space-y-4">
+            <SearchBar value={search} onChange={setSearch} />
+            <CategoryFilter selected={categoryFilter} onChange={setCategoryFilter} counts={categoryCounts} />
+          </div>
+        )}
+
+        {products.length === 0 ? (
+          <EmptyState
+            icon="🛋️"
+            title="아직 등록된 제품이 없어요"
+            description="가전, 자동차, 육아용품 등을 등록해 관리 주기를 추적하세요."
+            action={
+              <div className="flex flex-col gap-3 items-center mt-2">
+                <button
+                  onClick={loadSamples}
+                  className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-2xl shadow-md transition-all active:scale-95 w-full"
+                >
+                  예시 제품 5개 추가하기
+                </button>
+                <Link
+                  href="/products/new"
+                  className="text-sm font-bold text-blue-600 hover:text-blue-700 underline underline-offset-4"
+                >
+                  직접 등록하기
+                </Link>
+              </div>
+            }
+          />
+        ) : filtered.length === 0 ? (
+          <EmptyState icon="🔍" title="검색 결과가 없습니다" />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 pb-6">
+            {filtered.map((p, index) => (
+              <div 
+                key={p.id} 
+                className="animate-in slide-in-from-bottom-2 fade-in fill-mode-both"
+                style={{ animationDelay: `${index * 50}ms`, animationDuration: '300ms' }}
+              >
+                <Link href={`/products/${p.id}`} className="block focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-3xl">
+                  <ProductCard product={p} />
+                </Link>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

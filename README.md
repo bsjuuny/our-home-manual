@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 우리집 매뉴얼
 
-## Getting Started
+집에 있는 가전·생활용품의 설명서, 소모품 교체 주기, AS 정보를 한 곳에서 관리하는 웹 서비스입니다.
 
-First, run the development server:
+## 주요 기능
+
+- **제품 등록**: 가전, 자동차, 육아용품 등 카테고리별 제품 등록
+- **설명서·AS 관리**: 설명서 링크, AS 연락처, 메모 보관
+- **관리 주기 추적**: 필터 교체, 청소, 점검 등 관리 항목 등록 및 완료 처리
+- **관리 일정 탭**: 전체 제품의 관리 항목 현황을 한눈에 확인 (지난 항목 / 곧 필요 / 예정)
+- **검색·필터**: 제품명, 브랜드, 모델명 검색 및 카테고리 필터
+- **예시 데이터**: 예시 제품 5개로 즉시 체험 가능
+
+## 실행 방법
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 [http://localhost:3000](http://localhost:3000) 접속
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 기술 스택
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Next.js 16** (App Router)
+- **TypeScript**
+- **Tailwind CSS v4**
+- **localStorage** (별도 서버·DB 없음)
 
-## Learn More
+## 지원 카테고리
 
-To learn more about Next.js, take a look at the following resources:
+에어컨, 세탁기, 냉장고, 공기청정기, 정수기, 청소기, 자동차, 유모차/카시트, 장난감, 기타
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 관리 항목 상태
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| 상태 | 기준 |
+|------|------|
+| 지남 (빨강) | 예정일 경과 |
+| 곧 필요 (노랑) | 7일 이내 |
+| 예정 (초록) | 7일 초과 |
